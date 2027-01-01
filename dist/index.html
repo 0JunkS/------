@@ -7,8 +7,8 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <title>Floating Puppy Island</title>
-    <script type="module" crossorigin src="/assets/index-C4TsAeXx.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BQTVLLu_.css">
+    <script type="module" crossorigin src="/assets/index-CTpU2ucD.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BaE0ewgQ.css">
   </head>
   <body>
     <canvas id="game-canvas"></canvas>
@@ -187,6 +187,45 @@
           </div>
         </div>
       </div>
+
+      <!-- Cookie Run Kingdom-style 5-Mage Combat Overlay -->
+      <section id="battle-overlay" class="battle-overlay" aria-label="전투" hidden>
+        <div id="battle-stage" class="battle-stage">
+          <header class="battle-topbar">
+            <h3 id="battle-title" class="battle-title">전투 시작!</h3>
+            <div class="battle-topbar-actions">
+              <button type="button" id="battle-combo-btn" class="battle-combo-btn" disabled>
+                <span>✨ 5원소 연계</span>
+                <span class="battle-combo-track"><span id="battle-combo-fill" class="battle-combo-fill"></span></span>
+              </button>
+              <button type="button" id="battle-auto-btn" class="battle-auto-btn">AUTO OFF</button>
+            </div>
+          </header>
+
+          <div id="battle-skill-callout" class="battle-skill-callout" hidden>스킬 발동!</div>
+
+          <div class="battle-arena">
+            <div id="battle-heroes" class="battle-side battle-side--heroes"></div>
+            <div id="battle-enemies" class="battle-side battle-side--enemies"></div>
+            <div id="battle-fx-layer" class="battle-fx-layer" aria-hidden="true"></div>
+            <div id="battle-float-layer" class="battle-float-layer" aria-hidden="true"></div>
+          </div>
+
+          <div id="battle-skill-bar" class="battle-skill-bar"></div>
+        </div>
+
+        <div id="battle-result-modal" class="story-modal" hidden>
+          <div class="story-modal-card story-modal-card--complete">
+            <span class="story-complete-eyebrow">BATTLE RESULT</span>
+            <h3 id="battle-result-title" class="story-complete-title">전투 승리!</h3>
+            <p id="battle-result-desc" class="story-complete-reward"></p>
+            <div class="story-complete-actions">
+              <button type="button" id="battle-retry-btn" class="story-action-btn story-action-btn--sub" hidden>다시 도전</button>
+              <button type="button" id="battle-continue-btn" class="story-action-btn story-action-btn--main" hidden>스토리 계속 ▶</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
     <!-- SE PLAY Solo Endless Rhythm Mini-Game Overlay -->
