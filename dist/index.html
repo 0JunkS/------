@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Floating Puppy Island</title>
+    <script type="module" crossorigin src="/assets/index-C4TsAeXx.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BQTVLLu_.css">
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Coin HUD (Top Left) -->
+    <div id="coin-hud" aria-label="Coins">
+      <div class="coin-icon-wrap">
+        <img src="/assets/coin.jpg" alt="Star Coin" class="coin-icon" />
+      </div>
+      <span id="coin-count">0</span>
+    </div>
+
+    <!-- Main Content: Story Mode Entry Button (Top Center) -->
+    <button id="story-main-btn" type="button" aria-label="마법의 잔향 스토리 열기">
+      <span class="story-main-btn__icon">📖</span>
+      <span class="story-main-btn__text">
+        <strong>마법의 잔향</strong>
+        <small id="story-progress-badge">제1장 스토리 (0/17)</small>
+      </span>
+    </button>
+
+    <!-- Shop Tab Button (Top Right) -->
+    <button id="shop-toggle-btn" type="button" aria-label="상점 열기">
+      상점
+    </button>
+
+    <!-- Shop Drawer -->
+    <aside id="shop-panel" aria-label="상점" hidden>
+      <div class="shop-panel-header">
+        <h2>상점</h2>
+        <button id="shop-close-btn" type="button" aria-label="상점 닫기">✕</button>
+      </div>
+      <div id="shop-items-list" class="shop-items-list"></div>
+    </aside>
+
+    <!-- Placement Mode Bar -->
+    <div id="placement-bar" hidden>
+      <span id="placement-name">바닥을 탭해 배치하세요</span>
+      <div class="placement-actions">
+        <button id="placement-rotate-btn" type="button">회전</button>
+        <button id="placement-cancel-btn" type="button">취소</button>
+      </div>
+    </div>
+
+    <!-- Contextual Prompt: Land Unlock -->
+    <button id="context-action-btn" type="button" hidden>
+      <img src="/assets/coin.jpg" alt="" class="context-coin-img" />
+      <span id="context-action-label">땅 해금</span>
+    </button>
+
+    <!-- House Action Bar (Enter / Upgrade / Exit / Sit) -->
+    <div id="house-action-bar" hidden>
+      <button id="house-primary-btn" type="button" class="house-btn house-btn--primary" hidden>
+        들어가기
+      </button>
+      <button id="house-upgrade-btn" type="button" class="house-btn house-btn--upgrade" hidden>
+        <img src="/assets/coin.jpg" alt="" class="context-coin-img" />
+        <span id="house-upgrade-label">업그레이드</span>
+      </button>
+    </div>
+
+    <button id="play-game-btn" type="button" aria-label="게임 플레이 하기" hidden>
+      <img src="/assets/btn-play.png" alt="게임 플레이 하기" />
+    </button>
+
+    <!-- Virtual Joystick (Bottom Left) -->
+    <div id="joystick-zone" aria-label="Movement Joystick">
+      <div id="joystick-base">
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- Jump Button (Bottom Right - Uploaded Arrow Graphic) -->
+    <button id="jump-btn" type="button" aria-label="Jump">
+      <img src="/assets/btn-jump.png" alt="Jump" />
+    </button>
+
+    <!-- Full-screen White Fade for Door Enter/Exit Transitions -->
+    <div id="white-fade" aria-hidden="true"></div>
+
+    <!-- ==================== MAIN CONTENT: STORY MODE ("마법의 잔향") ==================== -->
+    <section id="story-overlay" class="story-overlay" aria-label="마법의 잔향 스토리" hidden>
+      <div id="story-stage" class="story-stage">
+        <div id="story-fx-flash" class="story-fx-flash" aria-hidden="true"></div>
+        <div id="story-cg-layer" class="story-cg-layer" hidden>
+          <img id="story-cg-img" src="" alt="스토리 장면" />
+        </div>
+        <div id="story-magic-fx" class="story-magic-fx" aria-hidden="true"></div>
+        <div id="story-item-popup" class="story-item-popup" hidden>
+          <img id="story-item-img" src="" alt="" />
+          <div class="story-item-popup__text">
+            <strong id="story-item-name">유물</strong>
+            <small id="story-item-desc">설명</small>
+          </div>
+        </div>
+
+        <!-- Top Controls & Scene Info -->
+        <header class="story-topbar">
+          <div class="story-scene-meta">
+            <span id="story-top-chapter" class="story-top-chapter">CHAPTER 01</span>
+            <h2 id="story-top-scene" class="story-top-scene">프롤로그</h2>
+            <span id="story-top-location" class="story-top-location">에테르 대륙</span>
+          </div>
+
+          <div class="story-controls">
+            <button type="button" id="story-btn-chapters" class="story-ctrl-btn">목차</button>
+            <button type="button" id="story-btn-voice" class="story-ctrl-btn active">음성 ON</button>
+            <button type="button" id="story-btn-bgm" class="story-ctrl-btn active">BGM ON</button>
+            <button type="button" id="story-btn-log" class="story-ctrl-btn">LOG</button>
+            <button type="button" id="story-btn-auto" class="story-ctrl-btn active">AUTO ON</button>
+            <button type="button" id="story-btn-skip" class="story-ctrl-btn">SKIP</button>
+            <button type="button" id="story-btn-exit" class="story-ctrl-btn story-ctrl-btn--exit" aria-label="스토리 닫기">✕</button>
+          </div>
+        </header>
+
+        <!-- Title Card Banner -->
+        <div id="story-title-banner" class="story-title-banner" hidden>
+          <span id="story-banner-part">CHAPTER 01</span>
+          <h3 id="story-banner-name">마법의 잔향</h3>
+          <p id="story-banner-loc">에테르 대륙</p>
+        </div>
+
+        <!-- Animated Character Portraits Stage -->
+        <div id="story-cast" class="story-cast" aria-live="polite"></div>
+
+        <!-- Bottom Cookie-Run Style Dialogue Box -->
+        <div id="story-dialogue-box" class="story-dialogue-box" role="button" tabindex="0" aria-label="다음 대사로 넘기기">
+          <div id="story-speaker-portrait" class="story-speaker-portrait" hidden>
+            <img id="story-speaker-portrait-img" src="" alt="" />
+          </div>
+          <div class="story-dialogue-body">
+            <div class="story-dialogue-head">
+              <div id="story-speaker-badge" class="story-speaker-badge">
+                <span id="story-speaker-name">나레이션</span>
+              </div>
+              <span id="story-speaker-alias" class="story-speaker-alias">이야기꾼</span>
+              <span id="story-progress-pill" class="story-progress-pill">1 / 10</span>
+            </div>
+            <p id="story-dialogue-text" class="story-dialogue-text"></p>
+          </div>
+          <span id="story-next-arrow" class="story-next-arrow" hidden>▼</span>
+        </div>
+      </div>
+
+      <!-- Dialogue Log Modal -->
+      <div id="story-log-modal" class="story-modal" hidden>
+        <div class="story-modal-card">
+          <div class="story-modal-head">
+            <h3>대사 로그 (LOG)</h3>
+            <button type="button" id="story-log-close" class="story-modal-close">✕</button>
+          </div>
+          <div id="story-log-list" class="story-log-list"></div>
+        </div>
+      </div>
+
+      <!-- Chapters / Scene Selector Modal -->
+      <div id="story-chapters-modal" class="story-modal" hidden>
+        <div class="story-modal-card">
+          <div class="story-modal-head">
+            <h3>제1장 · 사라진 마법사의 흔적</h3>
+            <button type="button" id="story-chapters-close" class="story-modal-close">✕</button>
+          </div>
+          <div id="story-chapters-list" class="story-chapters-list"></div>
+        </div>
+      </div>
+
+      <!-- Scene Complete / Reward Modal -->
+      <div id="story-complete-modal" class="story-modal" hidden>
+        <div class="story-modal-card story-modal-card--complete">
+          <span class="story-complete-eyebrow">THE ECHO OF MAGIC</span>
+          <h3 id="story-complete-title" class="story-complete-title">장면 완료!</h3>
+          <p id="story-complete-reward" class="story-complete-reward">보상 +2 코인 획득!</p>
+          <div class="story-complete-actions">
+            <button type="button" id="story-complete-island" class="story-action-btn story-action-btn--sub">섬으로 돌아가기</button>
+            <button type="button" id="story-complete-next" class="story-action-btn story-action-btn--main">다음 장면 ▶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SE PLAY Solo Endless Rhythm Mini-Game Overlay -->
+    <section id="rhythm-overlay" class="rhythm-overlay" aria-label="SE PLAY 리듬 게임" hidden>
+      <canvas id="rhythm-canvas" class="rhythm-canvas"></canvas>
+
+      <div class="rhythm-hud">
+        <button type="button" id="rhythm-exit-btn" class="rhythm-exit-btn" aria-label="섬으로 돌아가기">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H6M11 6l-6 6 6 6" />
+          </svg>
+        </button>
+
+        <div class="rhythm-stats" aria-live="polite">
+          <span class="rhythm-stats__item">
+            <span class="rhythm-stats__label">SCORE</span>
+            <span class="rhythm-stats__val" id="rhythm-hud-score">0</span>
+          </span>
+          <span class="rhythm-stats__divider" aria-hidden="true"></span>
+          <span class="rhythm-stats__item">
+            <span class="rhythm-stats__label">BEST</span>
+            <span class="rhythm-stats__val" id="rhythm-hud-best">0</span>
+          </span>
+          <span class="rhythm-stats__divider" aria-hidden="true"></span>
+          <span class="rhythm-stats__combo" id="rhythm-hud-combo">0 COMBO</span>
+          <span class="rhythm-stats__divider" aria-hidden="true"></span>
+          <span class="rhythm-stats__lives" id="rhythm-hud-lives">♥♥♥♥♥</span>
+          <span class="rhythm-stats__divider" aria-hidden="true"></span>
+          <span class="rhythm-stats__coins">
+            <img src="/assets/coin.jpg" alt="Coin" class="rhythm-stats__coin-img" />
+            <span id="rhythm-hud-coins">+0</span>
+          </span>
+        </div>
+
+        <button type="button" id="rhythm-sound-btn" class="rhythm-sound-btn" aria-pressed="false">
+          SOUND ON
+        </button>
+      </div>
+
+      <div id="rhythm-result-overlay" class="rhythm-result-overlay" hidden>
+        <div class="rhythm-result-card">
+          <span id="rhythm-result-newbest" class="rhythm-result-badge" hidden>NEW BEST!</span>
+          <h2 class="rhythm-result-title">GAME OVER</h2>
+          <div class="rhythm-result-scores">
+            <div class="rhythm-result-box">
+              <span class="rhythm-result-box__label">SCORE</span>
+              <span class="rhythm-result-box__val" id="rhythm-result-score">0</span>
+            </div>
+            <div class="rhythm-result-box">
+              <span class="rhythm-result-box__label">획득 코인</span>
+              <span class="rhythm-result-box__val rhythm-result-box__val--coin" id="rhythm-result-coins">+0</span>
+            </div>
+          </div>
+          <p class="rhythm-result-meta" id="rhythm-result-meta"></p>
+          <div class="rhythm-result-actions">
+            <button type="button" id="rhythm-retry-btn" class="rhythm-btn rhythm-btn--secondary">
+              다시 하기
+            </button>
+            <button type="button" id="rhythm-back-btn" class="rhythm-btn rhythm-btn--primary">
+              섬으로 돌아가기
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <audio id="bgm-audio" src="/assets/bgm.mp3" preload="auto" loop></audio>
+
+  </body>
+</html>
